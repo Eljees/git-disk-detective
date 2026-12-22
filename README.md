@@ -1,5 +1,7 @@
 # Git Disk Detective
 
+**[▶ Watch the short video walkthrough (MP4)](https://github.com/gamail767yo-a11y/git-disk-detective/releases/download/v0.2.0/git-disk-detective-narrated-v3.mp4)**
+
 [**Try the no-install proof demo**](https://gamail767yo-a11y.github.io/git-disk-detective/) · [**Download v0.2.0**](https://github.com/gamail767yo-a11y/git-disk-detective/releases/tag/v0.2.0)
 
 **Find out where a Git repository is using space before changing anything.**
