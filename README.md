@@ -2,7 +2,7 @@
 
 **[▶ Watch the short video walkthrough (MP4)](https://github.com/gamail767yo-a11y/git-disk-detective/releases/download/v0.2.0/git-disk-detective-narrated-v3.mp4)**
 
-[**Try the no-install proof demo**](https://gamail767yo-a11y.github.io/git-disk-detective/) · [**Download v0.2.0**](https://github.com/gamail767yo-a11y/git-disk-detective/releases/tag/v0.2.0)
+[**Try the no-install proof demo**](https://gamail767yo-a11y.github.io/git-disk-detective/) · [**Download latest release**](https://github.com/gamail767yo-a11y/git-disk-detective/releases/latest)
 
 **Find out where a Git repository is using space before changing anything.**
 
@@ -66,7 +66,7 @@ cargo install --path . --locked
 git-disk-detective /absolute/path/to/local/repo --output json
 ```
 
-This is a source install, not a crates.io release. By default Cargo puts
+This command installs from the checked-out source tree. By default Cargo puts
 the binary under `$HOME/.cargo/bin`; add that directory to your PATH if
 needed. Without installation, use
 `cargo run --locked -- /absolute/path/to/local/repo --output json`.
