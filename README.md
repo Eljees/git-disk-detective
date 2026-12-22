@@ -1,5 +1,7 @@
 # Git Disk Detective
 
+[**Try the no-install proof demo**](https://gamail767yo-a11y.github.io/git-disk-detective/) · [**Download v0.2.0**](https://github.com/gamail767yo-a11y/git-disk-detective/releases/tag/v0.2.0)
+
 **Find out where a Git repository is using space before changing anything.**
 
 Git Disk Detective is a read-only Rust command-line report for an explicitly chosen local repository. It separates on-disk observations from estimates of what is reachable through Git refs, so two names pointing into the same history are not mistaken for separate copies of every object. It does not delete data, repack, prune, or change the repository.
