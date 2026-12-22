@@ -1,0 +1,3 @@
+/target/
+*.local-report.json
+*.local-report.html

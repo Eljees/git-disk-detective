@@ -1,0 +1,34 @@
+{
+  "compared": "native Git 8 count fields, 7 reachability fields and 8 apparent-file counters",
+  "counts": {
+    "loose_count": 7,
+    "loose_kib": 28,
+    "in_pack": 2,
+    "packs": 1,
+    "pack_kib": 1,
+    "prune_packable": 2,
+    "garbage_count": 1,
+    "garbage_kib": 0
+  },
+  "selected_apparent_bytes": {
+    "loose_object_bytes": 605,
+    "pack_bytes": 128,
+    "pack_index_bytes": 1128,
+    "temporary_bytes": 38,
+    "lfs_bytes": 30,
+    "reflog_bytes": 282,
+    "other_bytes": 255,
+    "file_count": 18
+  },
+  "reachability_bytes": {
+    "agent_ref_count": 1,
+    "other_ref_count": 1,
+    "agent_reachable_bytes": 245,
+    "other_reachable_bytes": 327,
+    "union_reachable_bytes": 529,
+    "shared_reachable_bytes": 43,
+    "agent_exclusive_bytes": 202
+  },
+  "repository_file_contents_and_mtime_unchanged": true,
+  "git": "git version 2.56.1"
+}

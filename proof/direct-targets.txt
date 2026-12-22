@@ -1,0 +1,27 @@
+Git Disk Detective | read-only observation
+Apparent inventory: 1.37 KiB (1399 bytes) across 20 files.
+Inventory uses apparent regular-file lengths, not filesystem allocation or working-tree size.
+  Loose objects: 862 B (862 bytes)
+  Pack files: 0 B (0 bytes)
+  Pack indexes: 0 B (0 bytes)
+  Temporary files: 64 B (64 bytes)
+  LFS storage: 22 B (22 bytes)
+  Reflogs: 0 B (0 bytes)
+  Other observed files: 451 B (451 bytes)
+
+Git counts (reported KiB)
+  Loose: 9 objects, 36 KiB
+  Packed: 0 objects, 0 packs, 0 KiB
+  Also packed loose copies: 0
+  Garbage: 1 items, 0 KiB
+Git count-objects reports rounded KiB for size counters, not exact file lengths.
+
+Ref reachability (refs/codex/turn-diffs and descendants)
+  Missing direct targets: 1 of 2 in-scope refs; 0 of 2 other refs.
+  Counts cover only the direct targets of refs enumerated by Git, not malformed refs omitted by Git, descendant objects, or overall repository integrity.
+  Unavailable. Git reachability totals could not be measured for the selected reference scope.
+Ref figures use Git object storage estimates, not uncompressed object size or filesystem allocation.
+Ref sets can overlap. Other refs means the other enumerated refs, not detached HEAD, reflogs, worktree roots, or other retention.
+Pack deltas and duplicate objects affect the selected representation and make these estimates sensitive to repacking.
+Temporary names describe this scan only; matching files may still be active.
+Read-only observation. No cleanup is performed, and nothing here estimates space that can be reclaimed.

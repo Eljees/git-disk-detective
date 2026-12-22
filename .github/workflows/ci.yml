@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install 1.100.1 --profile minimal
+      - run: cargo test --locked
+      - name: Verify the documented synthetic demo
+        shell: bash
+        run: |
+          set -euo pipefail
+          demo_root=$(mktemp -d "${RUNNER_TEMP}/git-disk-detective.XXXXXX")
+          demo_root=$(cd "$demo_root" && pwd -P)
+          repo=$(sh fixtures/build.sh "$demo_root/case")
+          cargo run --locked -- "$repo"
+          cargo run --locked -- "$repo" --output json > "$demo_root/report.json"
+          cargo run --locked -- "$repo" --output html > "$demo_root/report.html"
+          test -s "$demo_root/report.json"
+          test -s "$demo_root/report.html"
