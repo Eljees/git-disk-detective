@@ -4,6 +4,33 @@
 
 Git Disk Detective is a read-only Rust command-line report for an explicitly chosen local repository. It separates on-disk observations from estimates of what is reachable through Git refs, so two names pointing into the same history are not mistaken for separate copies of every object. It does not delete data, repack, prune, or change the repository.
 
+## What this tells you that a single size number does not
+
+The [checked-in synthetic comparison](proof/oracle.json) matched 23 independent observations from Git and direct file lengths. For the ordinary and checkpoint refs in that one disposable repository:
+
+| Git object storage estimate | Observed bytes |
+| --- | ---: |
+| Checkpoint refs | 245 |
+| Ordinary refs | 327 |
+| Measured union (not a sum of 245 and 327) | 529 |
+| Shared overlap | 43 |
+| Checkpoint-only part of those ref sets | 202 |
+
+A simple sum would double-count the measured 43-byte overlap. These are Git's object storage estimates in a synthetic object graph, **not** reclaimable bytes; results depend on Git's representation and version. In [a separate missing-target fixture](proof/direct-targets.json), one of two enumerated checkpoint refs lacked its direct target: the report showed that count while explicitly leaving reachability unavailable instead of guessing zero.
+
+## Quickstart
+
+```sh
+git clone https://github.com/gamail767yo-a11y/git-disk-detective.git
+cd git-disk-detective
+cargo build --release --locked
+./target/release/git-disk-detective /absolute/path/to/local/repo --output json
+```
+
+Pass a conventional local repository root or a standalone bare repo. No data is removed.
+
+[Successful native push builds](https://github.com/gamail767yo-a11y/git-disk-detective/actions/workflows/ci.yml) can contain a tar.gz and SHA-256 file in the **Artifacts** section, named for the actual operating system and architecture tested in that job. These are signed-in GitHub Actions downloads with limited retention, not crates.io packages. Extract the archive and use `./git-disk-detective` with the same arguments. Verify the archive with `sha256sum -c` (Linux) or `shasum -a 256 -c` (macOS). Only successful native build jobs supply an artifact.
+
 ## Build and try the synthetic demo
 
 Use Git with `rev-list --disk-usage` support
