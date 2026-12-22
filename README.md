@@ -1,0 +1,109 @@
+# Git Disk Detective
+
+**Find out where a Git repository is using space before changing anything.**
+
+Git Disk Detective is a read-only Rust command-line report for an explicitly chosen local repository. It separates on-disk observations from estimates of what is reachable through Git refs, so two names pointing into the same history are not mistaken for separate copies of every object. It does not delete data, repack, prune, or change the repository.
+
+## Build and try the synthetic demo
+
+Use Git with `rev-list --disk-usage` support
+([introduced in Git 2.31](https://github.com/git/git/blob/master/Documentation/RelNotes/2.31.0.adoc))
+and Rust/Cargo. This source checkout pins Rust 1.100.1 via Rustup; the crate
+declares a minimum Rust version of 1.85.
+
+From the extracted source folder:
+
+```sh
+cargo build --locked
+demo_root=$(mktemp -d "${TMPDIR:-/tmp}/git-disk-detective.XXXXXX")
+demo_root=$(cd "$demo_root" && pwd -P)
+repo=$(sh fixtures/build.sh "$demo_root/case")
+cargo run --locked -- "$repo"
+cargo run --locked -- "$repo" --output html > "$demo_root/report.html"
+```
+
+Open the HTML report locally. The fixture creates a disposable repository
+on purpose, with invented commits, refs and temporary-looking files. It does
+not reproduce a Codex bug or touch your existing repositories. The
+`cargo run` command itself reads the repository; the shell redirection writes
+the report beside it.
+
+To install the binary from this source package:
+
+```sh
+cargo install --path . --locked
+git-disk-detective /absolute/path/to/local/repo --output json
+```
+
+This is a source install, not a crates.io release. By default Cargo puts
+the binary under `$HOME/.cargo/bin`; add that directory to your PATH if
+needed. Without installation, use
+`cargo run --locked -- /absolute/path/to/local/repo --output json`.
+
+Choose a conventional repository root with a real `.git/` directory or a
+standalone bare repository. This release does not support `.git` pointer
+files or linked worktrees, alternate object stores, partial/promisor clones,
+or symlinks in the repository path or its metadata. Use a physical path (`pwd -P`) if needed. It does not scan global app caches or your
+home directory as a general filesystem tree. A repository is not locked
+for an atomic snapshot; prefer a quiet one if totals need to be repeatable.
+
+**Output:** text by default, plus `--output json` and `--output html`.
+Exit **0** means a report was produced, even if reachability is marked
+unavailable. Exit **2** means invalid input, unsupported repository scope
+or a scan/setup failure.
+
+## Read the report
+
+| Measurement | How to interpret it |
+| --- | --- |
+| Git object counts and KiB | Git's own `count-objects -v` values, including its aggregate size fields. |
+| Apparent file bytes | File lengths of scoped metadata categories at scan time, not allocated disk blocks or deduplicated hardlinks. |
+| Reachable object bytes | Git's storage estimate for objects reachable from selected refs, not filesystem totals or uncompressed object contents. |
+
+Refs in the exact `refs/codex/turn-diffs` namespace and under it form the
+checkpoint group. All other enumerated refs form the ordinary group. Git
+measures each reachable set and their union separately. The shared and checkpoint-only figures are derived from those overlapping sets. This is a
+comparison of the enumerated refs only: detached HEAD, reflogs, worktree
+state and the index are not extra reachability roots. Reflog files may still
+appear in the filesystem categories.
+
+
+- A repository's measured storage and the estimated bytes of objects reachable from a ref group are different quantities. Use the measured union rather than adding the checkpoint and ordinary reachability totals.
+- The temporary category uses filename patterns such as `tmp_pack_*` under the object directory. It reports aggregate apparent lengths at scan time, not file age, which process wrote a file, or whether cleanup is safe. It does not check live activity.
+- Changing a ref does not necessarily release disk space. Git may keep data through another ref, a reflog, a worktree, pack data or other retention. Filesystem allocation can also differ from apparent file size. This report does not calculate a guaranteed reclaimable amount.
+- Temporary data may change while an app or Git is busy. Compare measurements only after noting the repository, time and storage scope of each scan. Reports omit raw repository paths, ref names and object IDs. Review even an aggregated report before sharing; counts and byte totals can still describe a private workspace.
+
+## Why this exists
+
+In a [December 14, 2026 Codex issue](https://github.com/openai/codex/issues/67949), a Windows user reported Git-object growth associated with desktop turn-diff checkpoints. A [December 10, 2026 comment on a separate report](https://github.com/openai/codex/issues/54955) described new temporary packs accumulating on a Mac. Those are individual reports, not claims that all versions, operating systems or repositories are affected. The tool reports storage evidence and does not diagnose or fix Codex.
+
+For a direct Git summary, [`git count-objects -v`](https://git-scm.com/docs/git-count-objects) reports loose objects, packs and garbage. [`git rev-list --objects`](https://git-scm.com/docs/git-rev-list) provides object reachability from selected revisions. [git-sizer](https://github.com/github/git-sizer) is a broader repository-shape and size checker. Git Disk Detective collects its scoped storage/ref observations in one report; it does not replace those tools or claim parity with everything they measure.
+
+Run `cargo test --locked` for the synthetic tests. The [comparison notes](docs/comparison.md) explain which metrics were checked against Git and which were not compared.
+
+[MIT License](LICENSE).
+
+## Direct ref targets (v0.2.0)
+
+The JSON `git.ref_targets` object and the human reports separately count
+enumerated checkpoint-scope refs and other refs whose **direct target
+object Git reports missing**. Multiple refs to one missing object count
+individually. Metadata comes from bounded `git cat-file --batch-check`
+with local transports disabled; object payloads, OIDs, and reference
+names are not in reports. A null result means the check was unavailable,
+not that targets were healthy.
+
+A missing direct target keeps the aggregate reachability bytes unavailable;
+the file inventory and Git counts remain independently visible. Zero
+missing direct targets is **not** a repository integrity verdict: it
+does not cover refs Git omits, invalid ref syntax, corrupt/absent descendants,
+reflog roots, remote-side objects, or concurrent changes. No repair, fetch,
+delete, clean, prune, or GC operation is provided.
+
+Motivating reports: [Codex #69700, Dec 20 2026](https://github.com/openai/codex/issues/69700)
+describes a checkpoint with a bad object and a failed fetch; the local
+synthetic regression checks direct target evidence, not the upstream
+fetch failure or its cause. [Codex #67949, Dec 14 2026](https://github.com/openai/codex/issues/67949)
+describes checkpoint object growth. Tests only use disposable synthetic
+repositories. To verify the scoped behavior run
+`cargo test --locked --test ref_targets`.
