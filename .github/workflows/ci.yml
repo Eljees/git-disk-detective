@@ -33,3 +33,42 @@ jobs:
           cargo run --locked -- "$repo" --output html > "$demo_root/report.html"
           test -s "$demo_root/report.json"
           test -s "$demo_root/report.html"
+      - name: Package and verify the release-mode native CLI
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo build --release --locked
+          demo_root=$(mktemp -d "$RUNNER_TEMP/git-disk-release.XXXXXX")
+          demo_root=$(cd "$demo_root" && pwd -P)
+          repo=$(sh fixtures/build.sh "$demo_root/case")
+          stage="$demo_root/package"
+          mkdir -p "$stage"
+          cp target/release/git-disk-detective README.md LICENSE "$stage/"
+          "$stage/git-disk-detective" "$repo" --output json > "$demo_root/report.json"
+          "$stage/git-disk-detective" "$repo" --output html > "$demo_root/report.html"
+          test -s "$demo_root/report.html"
+          python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); assert r["schema_version"] == 1; assert r["measurement"]["cleanup_performed"] is False; assert r["storage"]["file_count"] > 0; assert r["git"]["reachability_status"] == "measured"' "$demo_root/report.json"
+          dist="$RUNNER_TEMP/gdd-dist"
+          mkdir -p "$dist"
+          platform=$(uname -s | tr '[:upper:]' '[:lower:]')
+          arch=$(uname -m)
+          archive="git-disk-detective-$platform-$arch.tar.gz"
+          tar -czf "$dist/$archive" -C "$stage" git-disk-detective README.md LICENSE
+          (
+            cd "$dist"
+            if command -v sha256sum >/dev/null; then
+              sha256sum "$archive" > "$archive.sha256"
+              sha256sum -c "$archive.sha256"
+            else
+              shasum -a 256 "$archive" > "$archive.sha256"
+              shasum -a 256 -c "$archive.sha256"
+            fi
+          )
+      - name: Upload tested native CLI package
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: git-disk-detective-${{ runner.os }}-${{ runner.arch }}
+          path: ${{ runner.temp }}/gdd-dist/*
+          if-no-files-found: error
+          retention-days: 30
