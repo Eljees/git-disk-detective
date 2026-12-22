@@ -79,6 +79,8 @@ home directory as a general filesystem tree. A repository is not locked
 for an atomic snapshot; prefer a quiet one if totals need to be repeatable.
 
 **Output:** text by default, plus `--output json` and `--output html`.
+See the [version 1 JSON field reference](docs/json-report.md) for units, nullable
+measurements, and an example for scripted consumers.
 Exit **0** means a report was produced, even if reachability is marked
 unavailable. Exit **2** means invalid input, unsupported repository scope
 or a scan/setup failure.
